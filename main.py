@@ -18,14 +18,26 @@ def recipe():
     return f"{BATTER}, {PAN}, {CRUST}."
 
 
+def check(line):
+    """Stop unless batter, pan and crust all stand in the line, whole and in that order."""
+    if not 0 < len(line) <= LIMIT or "\n" in line:
+        sys.exit(f"one line of 1 to {LIMIT} characters, got {len(line)}")
+    rest = line
+    for part, words, after in (("batter", BATTER, ", "), ("pan", PAN, ", "), ("crust", CRUST, ".")):
+        if not rest.startswith(words + after):
+            sys.exit(f"the {part} is not complete where the cook needs it: {rest[:40]!r}")
+        rest = rest[len(words + after):]
+    if rest:
+        sys.exit(f"nothing may follow the crust, found {rest!r}")
+
+
 def main():
     line = recipe()
-    if len(line) > LIMIT:
-        sys.exit(f"{len(line)} characters, at most {LIMIT} fit")
+    check(line)
     out = Path(os.environ.get("MAKEFUN_OUTPUT_DIR", "/output"))
     out.mkdir(parents=True, exist_ok=True)
     (out / "entry.txt").write_bytes(line.encode("utf-8"))
-    print(line)
+    print(f"{line}\n{len(line)} characters, {len(line.encode('utf-8'))} bytes")
 
 
 if __name__ == "__main__":
